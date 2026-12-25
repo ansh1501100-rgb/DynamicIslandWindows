@@ -1,0 +1,427 @@
+<UserControl
+    x:Class="DynamicIsland.UI.Views.IslandCapsuleView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:DynamicIsland.UI.Controls"
+    xmlns:converters="using:DynamicIsland.UI.Converters"
+    xmlns:vm="using:DynamicIsland.UI.ViewModels"
+    IsTabStop="True"
+    KeyDown="OnRootKeyDown">
+
+    <UserControl.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
+        <converters:BoolToVisibilityConverter x:Key="InvBoolToVis" Invert="True" />
+        <converters:HexToBrushConverter x:Key="HexToBrush" />
+
+        <Style x:Key="IslandActionButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#1FFFFFFF" />
+            <Setter Property="Foreground" Value="#FFFFFFFF" />
+            <Setter Property="BorderBrush" Value="#26FFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="FontFamily" Value="Segoe UI Variable, Segoe UI" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+
+        <Style x:Key="IslandIconButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#18FFFFFF" />
+            <Setter Property="Foreground" Value="#FFFFFFFF" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="18" />
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid x:Name="HostRoot" Background="Transparent" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Border
+            x:Name="CapsuleBorder"
+            Width="216"
+            Height="48"
+            CornerRadius="24"
+            Background="{Binding CapsuleBackgroundBrush}"
+            BorderBrush="{Binding CapsuleBorderBrush}"
+            BorderThickness="1"
+            PointerEntered="OnCapsulePointerEntered"
+            PointerExited="OnCapsulePointerExited"
+            PointerPressed="OnCapsulePointerPressed"
+            PointerMoved="OnCapsulePointerMoved"
+            PointerReleased="OnCapsulePointerReleased"
+            DoubleTapped="OnCapsuleDoubleTapped"
+            RightTapped="OnCapsuleRightTapped">
+
+            <Grid>
+                <!-- Subtle glossy specular sheen for WacOS Aqua / Brushed Metal / Cosmic WacMode themes -->
+                <Border
+                    VerticalAlignment="Top"
+                    Height="20"
+                    CornerRadius="20,20,6,6"
+                    Margin="6,2,6,0"
+                    IsHitTestVisible="False"
+                    Opacity="{Binding SpecularHighlightOpacity}">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#CCFFFFFF" Offset="0" />
+                            <GradientStop Color="#00FFFFFF" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+
+                <Grid x:Name="ContentStage" Padding="12,6">
+
+                <!-- COMPACT / MINIMAL LAYER -->
+                <Grid x:Name="CompactLayer" Visibility="Visible">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Leading Artwork or Glyph -->
+                    <Grid Grid.Column="0" Width="28" Height="28" VerticalAlignment="Center">
+                        <Border
+                            Width="28"
+                            Height="28"
+                            CornerRadius="8"
+                            Background="#1FFFFFFF"
+                            Visibility="{Binding HasArtwork, Converter={StaticResource InvBoolToVis}}">
+                            <FontIcon
+                                x:Name="CompactGlyphIcon"
+                                FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                Glyph="{Binding PrimaryGlyph}"
+                                FontSize="14"
+                                Foreground="{Binding AccentColorHex, Converter={StaticResource HexToBrush}}" />
+                        </Border>
+                        <Border
+                            Width="28"
+                            Height="28"
+                            CornerRadius="8"
+                            Visibility="{Binding HasArtwork, Converter={StaticResource BoolToVis}}">
+                            <Image Source="{Binding ArtworkImage}" Stretch="UniformToFill" />
+                        </Border>
+                    </Grid>
+
+                    <!-- Title / Minimal -->
+                    <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center" Spacing="0">
+                        <TextBlock
+                            Text="{Binding PrimaryTitle}"
+                            FontFamily="Segoe UI Variable, Segoe UI"
+                            FontWeight="SemiBold"
+                            FontSize="12.5"
+                            Foreground="{Binding PrimaryTextBrush}"
+                            TextTrimming="CharacterEllipsis"
+                            MaxLines="1" />
+                        <TextBlock
+                            Text="{Binding PrimarySubtitle}"
+                            FontFamily="Segoe UI Variable, Segoe UI"
+                            FontSize="10.5"
+                            Foreground="{Binding SecondaryTextBrush}"
+                            TextTrimming="CharacterEllipsis"
+                            MaxLines="1" />
+                    </StackPanel>
+
+                    <!-- Trailing Waveform + Secondary Indicators -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <ItemsControl ItemsSource="{Binding SecondaryBadges}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="4" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SecondaryActivityBadge">
+                                    <Border
+                                        Width="24"
+                                        Height="24"
+                                        CornerRadius="12"
+                                        Background="#22FFFFFF"
+                                        ToolTipService.ToolTip="{x:Bind Tooltip}">
+                                        <FontIcon
+                                            FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                            Glyph="{x:Bind Glyph}"
+                                            FontSize="11"
+                                            Foreground="#FFE2E8F0" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <controls:WaveformVisualizer
+                            x:Name="CompactWaveform"
+                            Visibility="{Binding IsMusicActive, Converter={StaticResource BoolToVis}}"
+                            IsPlaying="{Binding IsMusicPlaying}"
+                            AccentHex="{Binding AccentColorHex}" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- TEMPORARY NOTIFICATION LAYER -->
+                <Grid x:Name="NotificationLayer" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Width="36" Height="36" CornerRadius="18" Background="#24FFFFFF" VerticalAlignment="Center">
+                        <FontIcon
+                            FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                            Glyph="{Binding NotificationGlyph}"
+                            FontSize="16"
+                            Foreground="{Binding AccentColorHex, Converter={StaticResource HexToBrush}}" />
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock
+                            Text="{Binding NotificationTitle}"
+                            FontFamily="Segoe UI Variable, Segoe UI"
+                            FontWeight="SemiBold"
+                            FontSize="13.5"
+                            Foreground="{Binding PrimaryTextBrush}"
+                            TextTrimming="CharacterEllipsis"
+                            MaxLines="1" />
+                        <TextBlock
+                            Text="{Binding NotificationBody}"
+                            FontFamily="Segoe UI Variable, Segoe UI"
+                            FontSize="11.5"
+                            Foreground="{Binding SecondaryTextBrush}"
+                            TextTrimming="CharacterEllipsis"
+                            MaxLines="1" />
+                    </StackPanel>
+
+                    <Button
+                        Grid.Column="2"
+                        Style="{StaticResource IslandIconButtonStyle}"
+                        Command="{Binding DismissNotificationCommand}"
+                        ToolTipService.ToolTip="Dismiss">
+                        <FontIcon FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Glyph="\uE711" FontSize="12" />
+                    </Button>
+                </Grid>
+
+                <!-- EXPANDED INTERACTIVE LAYER -->
+                <Grid x:Name="ExpandedLayer" Visibility="Collapsed" Padding="6,4">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Top Row: Artwork / Icon + Titles + Secondary Switcher + Collapse -->
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Grid.Column="0" Width="52" Height="52">
+                            <Border
+                                Width="52"
+                                Height="52"
+                                CornerRadius="14"
+                                Background="#1CFFFFFF"
+                                Visibility="{Binding HasArtwork, Converter={StaticResource InvBoolToVis}}">
+                                <FontIcon
+                                    x:Name="ExpandedGlyphIcon"
+                                    FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                    Glyph="{Binding PrimaryGlyph}"
+                                    FontSize="22"
+                                    Foreground="{Binding AccentColorHex, Converter={StaticResource HexToBrush}}" />
+                            </Border>
+                            <Border
+                                Width="52"
+                                Height="52"
+                                CornerRadius="14"
+                                Visibility="{Binding HasArtwork, Converter={StaticResource BoolToVis}}">
+                                <Image Source="{Binding ArtworkImage}" Stretch="UniformToFill" />
+                            </Border>
+                        </Grid>
+
+                        <StackPanel Grid.Column="1" Margin="14,0,10,0" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock
+                                Text="{Binding PrimaryTitle}"
+                                FontFamily="Segoe UI Variable, Segoe UI"
+                                FontWeight="SemiBold"
+                                FontSize="15.5"
+                                Foreground="{Binding PrimaryTextBrush}"
+                                TextTrimming="CharacterEllipsis"
+                                MaxLines="1" />
+                            <TextBlock
+                                Text="{Binding PrimarySubtitle}"
+                                FontFamily="Segoe UI Variable, Segoe UI"
+                                FontSize="12.5"
+                                Foreground="{Binding SecondaryTextBrush}"
+                                TextTrimming="CharacterEllipsis"
+                                MaxLines="1" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+                            <controls:WaveformVisualizer
+                                Visibility="{Binding IsMusicActive, Converter={StaticResource BoolToVis}}"
+                                IsPlaying="{Binding IsMusicPlaying}"
+                                AccentHex="{Binding AccentColorHex}" />
+                            <Button
+                                Style="{StaticResource IslandIconButtonStyle}"
+                                Command="{Binding CollapseCommand}"
+                                ToolTipService.ToolTip="Collapse (Esc)">
+                                <FontIcon FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Glyph="\uE70E" FontSize="12" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Middle Row: Progress / Telemetry / Switcher -->
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="6" Margin="0,6,0,4">
+                        <Grid Visibility="{Binding HasProgress, Converter={StaticResource BoolToVis}}">
+                            <ProgressBar
+                                Minimum="0"
+                                Maximum="1"
+                                Value="{Binding ProgressValue}"
+                                Height="4"
+                                Foreground="{Binding AccentColorHex, Converter={StaticResource HexToBrush}}"
+                                Background="#33FFFFFF" />
+                        </Grid>
+
+                        <Grid Visibility="{Binding IsMusicActive, Converter={StaticResource BoolToVis}}">
+                            <TextBlock
+                                Text="{Binding MusicPositionText}"
+                                FontSize="11"
+                                Foreground="#FF8B909B"
+                                HorizontalAlignment="Left" />
+                            <TextBlock
+                                Text="{Binding MusicDurationText}"
+                                FontSize="11"
+                                Foreground="#FF8B909B"
+                                HorizontalAlignment="Right" />
+                        </Grid>
+
+                        <Grid Visibility="{Binding IsDownloadActive, Converter={StaticResource BoolToVis}}">
+                            <TextBlock
+                                Text="{Binding DownloadSpeedText}"
+                                FontSize="11.5"
+                                Foreground="#FF8B909B"
+                                HorizontalAlignment="Left" />
+                            <TextBlock
+                                Text="{Binding DownloadEtaText}"
+                                FontSize="11.5"
+                                Foreground="#FF8B909B"
+                                HorizontalAlignment="Right" />
+                        </Grid>
+
+                        <Grid Visibility="{Binding IsSystemActive, Converter={StaticResource BoolToVis}}" ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="#16FFFFFF" CornerRadius="10" Padding="8,5">
+                                <StackPanel>
+                                    <TextBlock Text="CPU" FontSize="10" Foreground="#FF8B909B" />
+                                    <TextBlock Text="{Binding SystemCpuText}" FontSize="13" FontWeight="SemiBold" Foreground="White" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Background="#16FFFFFF" CornerRadius="10" Padding="8,5">
+                                <StackPanel>
+                                    <TextBlock Text="MEMORY" FontSize="10" Foreground="#FF8B909B" />
+                                    <TextBlock Text="{Binding SystemRamText}" FontSize="12" FontWeight="SemiBold" Foreground="White" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Background="#16FFFFFF" CornerRadius="10" Padding="8,5">
+                                <StackPanel>
+                                    <TextBlock Text="NETWORK" FontSize="10" Foreground="#FF8B909B" />
+                                    <TextBlock Text="{Binding SystemNetText}" FontSize="11.5" FontWeight="SemiBold" Foreground="White" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Bottom Row: Interactive Controls + Secondary Activity Pills -->
+                    <Grid Grid.Row="2" Margin="0,2,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Music Controls -->
+                        <StackPanel
+                            Grid.Column="0"
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            Visibility="{Binding IsMusicActive, Converter={StaticResource BoolToVis}}">
+                            <Button Style="{StaticResource IslandIconButtonStyle}" Command="{Binding PreviousTrackCommand}" ToolTipService.ToolTip="Previous">
+                                <FontIcon FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Glyph="\uE892" FontSize="13" />
+                            </Button>
+                            <Button Style="{StaticResource IslandIconButtonStyle}" Command="{Binding PlayPauseCommand}" ToolTipService.ToolTip="Play / Pause">
+                                <FontIcon FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Glyph="{Binding PrimaryGlyph}" FontSize="14" />
+                            </Button>
+                            <Button Style="{StaticResource IslandIconButtonStyle}" Command="{Binding NextTrackCommand}" ToolTipService.ToolTip="Next">
+                                <FontIcon FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Glyph="\uE893" FontSize="13" />
+                            </Button>
+                        </StackPanel>
+
+                        <!-- Timer Controls -->
+                        <StackPanel
+                            Grid.Column="0"
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            Visibility="{Binding IsTimerActive, Converter={StaticResource BoolToVis}}">
+                            <Button Style="{StaticResource IslandActionButtonStyle}" Content="Pause / Resume" Command="{Binding ToggleTimerPauseCommand}" />
+                            <Button Style="{StaticResource IslandActionButtonStyle}" Content="Reset" Command="{Binding ResetTimerCommand}" />
+                            <Button Style="{StaticResource IslandActionButtonStyle}" Content="Cancel" Command="{Binding CancelTimerCommand}" />
+                        </StackPanel>
+
+                        <!-- Download Controls -->
+                        <StackPanel
+                            Grid.Column="0"
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            Visibility="{Binding IsDownloadActive, Converter={StaticResource BoolToVis}}">
+                            <Button Style="{StaticResource IslandActionButtonStyle}" Content="Cancel Download" Command="{Binding CancelDownloadCommand}" />
+                        </StackPanel>
+
+                        <!-- Custom Plugin Controls -->
+                        <StackPanel
+                            Grid.Column="0"
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            Visibility="{Binding IsCustomPluginActive, Converter={StaticResource BoolToVis}}">
+                            <Button Style="{StaticResource IslandActionButtonStyle}" Content="Toggle Focus" Command="{Binding ToggleFocusPluginCommand}" />
+                        </StackPanel>
+
+                        <!-- Quick Activity Switcher Pills -->
+                        <ItemsControl Grid.Column="1" ItemsSource="{Binding SecondaryBadges}" VerticalAlignment="Center">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="6" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SecondaryActivityBadge">
+                                    <Button
+                                        Click="OnSecondaryBadgeClick"
+                                        Tag="{x:Bind Id}"
+                                        Width="30"
+                                        Height="30"
+                                        Padding="0"
+                                        CornerRadius="15"
+                                        Background="#22FFFFFF"
+                                        BorderThickness="0"
+                                        ToolTipService.ToolTip="{x:Bind Tooltip}">
+                                        <FontIcon
+                                            FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                            Glyph="{x:Bind Glyph}"
+                                            FontSize="12"
+                                            Foreground="#FFFFFFFF" />
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </Grid>
+
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

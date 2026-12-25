@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <RootNamespace>DynamicIsland.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\DynamicIsland.ico</ApplicationIcon>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <UseWinUI>true</UseWinUI>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.1" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.6.250205002" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Assets\DynamicIsland.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DynamicIsland.Core\DynamicIsland.Core.csproj" />
+    <ProjectReference Include="..\DynamicIsland.Platform\DynamicIsland.Platform.csproj" />
+    <ProjectReference Include="..\DynamicIsland.Storage\DynamicIsland.Storage.csproj" />
+    <ProjectReference Include="..\DynamicIsland.Engine\DynamicIsland.Engine.csproj" />
+    <ProjectReference Include="..\DynamicIsland.Activities\DynamicIsland.Activities.csproj" />
+    <ProjectReference Include="..\DynamicIsland.Integrations\DynamicIsland.Integrations.csproj" />
+    <ProjectReference Include="..\DynamicIsland.Plugins\DynamicIsland.Plugins.csproj" />
+    <ProjectReference Include="..\DynamicIsland.UI\DynamicIsland.UI.csproj" />
+  </ItemGroup>
+</Project>

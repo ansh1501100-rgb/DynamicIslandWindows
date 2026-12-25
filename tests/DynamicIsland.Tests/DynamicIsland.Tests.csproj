@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <Platforms>AnyCPU;x64;ARM64</Platforms>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>DynamicIsland.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.1" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DynamicIsland.Core\DynamicIsland.Core.csproj" />
+    <ProjectReference Include="..\..\src\DynamicIsland.Platform\DynamicIsland.Platform.csproj" />
+    <ProjectReference Include="..\..\src\DynamicIsland.Storage\DynamicIsland.Storage.csproj" />
+    <ProjectReference Include="..\..\src\DynamicIsland.Engine\DynamicIsland.Engine.csproj" />
+    <ProjectReference Include="..\..\src\DynamicIsland.Activities\DynamicIsland.Activities.csproj" />
+    <ProjectReference Include="..\..\src\DynamicIsland.Integrations\DynamicIsland.Integrations.csproj" />
+    <ProjectReference Include="..\..\src\DynamicIsland.Plugins\DynamicIsland.Plugins.csproj" />
+  </ItemGroup>
+</Project>
