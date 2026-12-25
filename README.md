@@ -4,6 +4,17 @@ A native **Windows 10 & Windows 11** desktop activity hub inspired by Apple's Dy
 
 ---
 
+## Download (Windows x64)
+
+Self-contained portable build — includes the .NET 8 and Windows App SDK runtimes:
+
+1. Go to the **[Latest Release](https://github.com/ansh1501100-rgb/DynamicIslandWindows/releases/latest)** (or click **[Direct Download: `DynamicIslandWindows-v1.0.0-win-x64.zip`](https://github.com/ansh1501100-rgb/DynamicIslandWindows/releases/latest/download/DynamicIslandWindows-v1.0.0-win-x64.zip)**, ~62 MB).
+2. Right-click the ZIP → **Extract All...** to a folder of your choice.
+3. Open the folder and run **`DynamicIsland.App.exe`**.
+4. If Windows SmartScreen warns about an unrecognized app, click **More info** → **Run anyway**.
+
+---
+
 ## Key Capabilities
 
 - **Floating Transparent Overlay (`OverlayWindow` + `OverlayWindowController`)**
